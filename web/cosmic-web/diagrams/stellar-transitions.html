@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare stellar and compact-object pathways in temperature–luminosity, mass–radius, and accretion space.">
+  <title>Stellar Evolution Atlas | Uranometria</title>
+  <link rel="stylesheet" href="./stellar-atlas.css">
+  <script type="module" src="./stellar-atlas.mjs"></script>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <nav aria-label="Uranometria"><a href="./index.html">← Physical diagrams / original H–R</a><a href="../">Cosmic Web</a><a href="../../cosmology-simulations/">Simulations</a></nav>
+    <p class="eyebrow">URANOMETRIA / STELLAR ATLAS</p>
+    <h1>Stellar evolution<br>and explosive transitions</h1>
+    <p>A star can have a photosphere. A black hole cannot. Switch axes to explore what each diagram can, and cannot, tell us about stars, outbursts and compact objects.</p>
+  </header>
+  <noscript><p class="panel">Enable JavaScript to use the three diagrams. <a href="./index.html">Return to Physical diagrams.</a></p></noscript>
+  <section class="panel" aria-labelledby="controls-heading">
+    <h2 id="controls-heading" class="sr-only">Diagram controls</h2>
+    <div class="tabs" role="group" aria-label="Scientific view">
+      <button data-view="hr" aria-pressed="true">Temperature–luminosity</button>
+      <button data-view="structure" aria-pressed="false">Mass–radius–density</button>
+      <button data-view="accretion" aria-pressed="false">Accretion and emission</button>
+    </div>
+    <div class="controls">
+      <label>Layer<select id="layer"><option value="">All layers</option></select></label>
+      <label>Pathway or reference<select id="pathway"><option value="">Compare visible layer</option></select></label>
+      <label class="check"><input type="checkbox" id="guides" checked> Physical guides</label>
+      <label class="check"><input type="checkbox" id="references" checked> Reference objects</label>
+    </div>
+    <div class="workspace">
+      <div class="visual">
+        <p id="view-note"></p>
+        <svg id="plot" role="img" aria-label="Stellar evolution diagram"></svg>
+        <p id="plot-note" class="muted" role="status"></p>
+        <div class="actions">
+          <button id="replay" type="button">Replay pathway</button>
+          <button id="export" type="button">Save SVG</button>
+          <label>Illustrative progress <input id="progress" type="range" min="0" max="100" value="100"></label>
+          <output id="progress-value" for="progress">100%</output>
+        </div>
+        <p id="interaction-note" class="muted">Replay shows the order of sampled points, not elapsed physical time. A reference point has no replay.</p>
+      </div>
+      <aside id="details" aria-labelledby="detail-title">
+        <p id="detail-evidence" class="badge"></p>
+        <h2 id="detail-title">Compare pathways</h2>
+        <p id="detail-copy"></p>
+        <p id="detail-component" class="muted"></p>
+        <dl id="readout"></dl>
+        <ul id="detail-sources" class="source-list"></ul>
+        <ul id="detail-related" class="source-list"></ul>
+      </aside>
+    </div>
+    <section id="eddington-box" hidden aria-labelledby="eddington-title">
+      <h3 id="eddington-title">Eddington comparison</h3>
+      <p>For spherical electron scattering in fully ionised hydrogen, <var>L</var><sub>Edd</sub> ≈ 1.26 × 10³⁸ (<var>M</var>/<var>M</var>☉) erg/s. This is a reference scale, not a measured luminosity or a hard rule for beamed jets and disks.</p>
+      <div class="controls calc">
+        <label>Accretor mass (M☉)<input id="acc-mass" type="number" min="0.1" max="150" step="any" value="10"></label>
+        <label>L / L<sub>Edd</sub><input id="acc-ratio" type="number" min="0.000001" max="100" step="any" value="0.1"></label>
+      </div>
+      <output id="eddington-result" for="acc-mass acc-ratio" aria-live="polite"></output>
+    </section>
+  </section>
+  <div class="foot-grid">
+    <section class="panel" aria-labelledby="reading-heading">
+      <h2 id="reading-heading">How to read the atlas</h2>
+      <ul>
+        <li><strong>Schematic</strong> marks a teaching trajectory, not a fit. Lines labelled numerical sample are sourced model points, not observations.</li>
+        <li><strong>Observational class</strong> describes a spectrum, light curve or signal, not necessarily a unique mechanism. Candidate events have a separate label.</li>
+        <li>Transient points, where shown, describe the emitting material, not a progenitor turning directly into its ejecta. Composite fluxes are left off H–R unless a specific thermal component is named.</li>
+        <li>Mass–radius guides use the mean density of material spheres. The black-hole boundary shows a Schwarzschild radius, not a surface, a material density or a measured radius.</li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="related-heading">
+      <h2 id="related-heading">Models and related atlas entries</h2>
+      <p><a href="../../data/stellar-evolution/mist-v1.2-solar-vvcrit0.4.manifest.json">Uranometria’s MIST model manifest</a>. Stellar structure tracks are separate from nova, accretion and remnant cooling models. Links below connect stellar ejecta and merger nucleosynthesis to isotope data, elemental abundances and laboratory spectra. An identified line is not a yield measurement.</p>
+      <ul id="related" class="source-list"></ul>
+      <details><summary>Catalogue sources</summary><ul id="all-sources" class="source-list"></ul></details>
+    </section>
+  </div>
+</main>
+</body>
+</html>
