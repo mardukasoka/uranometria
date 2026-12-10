@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Indigo · Powers of Ten</title>
+<style>
+:root{color-scheme:dark;--ink:#e5f3fc;--dim:#a2bed0;--line:#275168;--mint:#78e7ce}*{box-sizing:border-box}body{margin:0;background:#081520;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:64rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header,section{margin-bottom:1.25rem}h1,h2{line-height:1.15}h1{font-size:clamp(2rem,7vw,4rem);margin:.35rem 0}p{color:var(--dim)}a{color:var(--mint);overflow-wrap:anywhere}button,input{font:inherit}button,.card{background:#102638;color:var(--ink);border:1px solid var(--line);border-radius:.6rem;padding:.55rem .8rem}button:disabled{opacity:.42}button[aria-current=true]{outline:2px solid var(--mint)}:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}.strip,.links{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}.strip{justify-content:space-between}input{width:100%;accent-color:var(--mint);min-height:2rem}figure{margin:0}figcaption{color:var(--dim);font-size:.9rem;margin:.4rem 0}svg{width:100%;height:auto;max-height:18rem;background:#081824;border-radius:.45rem}svg circle,svg path,svg line{fill:none;stroke:var(--mint);stroke-width:2;vector-effect:non-scaling-stroke}svg .dots{fill:#ffd27a;stroke:none;opacity:.82}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}.grid button{text-align:left;min-height:3rem}.k{color:#9bd5f5;font-size:.86rem;letter-spacing:.12em;text-transform:uppercase}.anchor{min-height:1.5rem}
+</style>
+<main><header><div class="k">Universe Atlas · Scale explorer</div><h1>Powers of Ten</h1><p>Explore lengths from quantum scales to the observable universe. Slide continuously on a logarithmic axis. The decade buttons multiply or divide the selected length by ten. The slider chooses a scale; the scene label names the nearest reference, not an exact match.</p><nav aria-label="Atlas navigation"><a href="gods-eye-view.html">God’s Eye View</a> · <a href="../cosmology-simulations/">Cosmological Simulation Timeline</a></nav></header>
+<section class="card" aria-label="Choose a scale"><div class="strip"><button id="prev" aria-label="Previous decade">−1 decade</button><strong id="value" aria-live="polite"></strong><button id="next" aria-label="Next decade">+1 decade</button></div><label for="scale">Base-ten exponent in metres</label><input id="scale" type="range" min="-35" max="27" step="0.01" value="7"><div class="strip"><span>10⁻³⁵ m</span><span>10²⁷ m</span></div></section>
+<section class="card" aria-labelledby="name"><div id="kind" class="k"></div><h2 id="name"></h2><p id="description"></p><p id="sample"></p><figure><svg id="illustration" viewBox="0 0 480 200" aria-hidden="true"></svg><figcaption>Original schematic illustration, not to scale. No observational image or simulation output.</figcaption></figure><div id="links" class="links" aria-label="Scene links"></div><p id="routing" class="anchor"></p></section>
+<section aria-label="Scene shortcuts"><div id="scenes" class="grid"></div></section><noscript>This navigator needs JavaScript. <a href="https://mardukasoka.github.io/chess-atlas/experiments/nuclides/">Nuclide Atlas</a> · <a href="gods-eye-view.html">Earth scene</a></noscript><footer><p>This scale guide uses self-contained original illustrations. Source and scene links open only when selected.</p></footer></main>
+<script>'use strict';
+const CH='https://mardukasoka.github.io/chess-atlas/experiments/', U='https://mardukasoka.github.io/uranometria/web/', N='https://physics.nist.gov/cuu/Constants/index.html', NASA='https://science.nasa.gov/';
+const SCENES=[
+['planck',-35,'Planck length','Derived theoretical scale','1.616255 × 10⁻³⁵ m · Planck length','A length derived from ħ, G and c. The existence of a minimum physical length is not established.','point',N],
+['particle',-15,'Inside a proton','Measured radius','≈ 0.84 fm · proton rms charge radius','This is an RMS measure of charge distribution, not a hard surface.','cluster','https://physics.nist.gov/cgi-bin/cuu/Value?rp'],
+['nuclides',-14,'Nuclide Atlas','Representative nucleus scale','10 fm · nucleus-scale reference, not a universal radius','Explore isotope identity and nuclear relationships in the existing Nuclide Atlas.','cluster','https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html',CH+'nuclides/','Open Nuclide Atlas'],
+['exotic-atoms',-10,'Exotic atoms','Atomic reference','0.0529 nm · ordinary hydrogen Bohr radius','The reference is for ordinary hydrogen. Substituting a muon or another particle changes characteristic lengths and energy scales.','orbits',N,CH+'nuclides/exotic-atoms.html','Open Exotic Atoms'],
+['matter',-9,'Matter Atlas','Scale-band entry','1 nm · illustrative nanoscale marker','The Matter Atlas covers multiple regimes, not a single length. Open the existing scene for phases and materials.','grid','https://www.nist.gov/nanotechnology',CH+'matter/','Open Matter Atlas'],
+['earth',7,'Earth','Planetary diameter','≈ 12,756 km · equatorial diameter','Open God’s Eye View for simplified land outlines and an archived selection of earthquakes.','world',NASA+'earth/facts/','gods-eye-view.html','Open God’s Eye View'],
+['solar-system',11,'Solar system','Exact defined unit','149,597,870,700 m · 1 astronomical unit','An AU is a defined length near the mean Earth–Sun distance, not the size of the Solar System.','orbits',NASA+'learn/basics-of-space-flight/units/',U+'cosmic-web/outer-solar-system.html','Open Solar System view'],
+['stellar',16,'Nearby stars','Stellar distance reference','≈ 4.24 ly · distance to Proxima Centauri','This is an example of the distance between stellar systems, not stellar diameter. The diagrams also show stellar properties.','stars',NASA+'universe/stars/',U+'cosmic-web/diagrams/','Open Uranometria stellar diagrams'],
+['gaia',17,'Mapping stars with Gaia','Observed star catalogue','1 × 10¹⁷ m · illustrative distance marker','Gaia Data Release 3 measures stellar directions and parallaxes. The drawing here is a schematic, not catalogue data; Gaia Sky is a separate desktop 3-D viewer.','stars','https://www.cosmos.esa.int/web/gaia/dr3','https://gaiasky.space/','Gaia Sky 3-D viewer (desktop)'],
+['galaxy',21,'Milky Way','Approximate diameter','≈ 100,000 ly · optical disk scale','Galaxy size depends on how the boundary is defined; this is the approximate stellar-disk scale.','galaxy',NASA+'universe/galaxies/'],
+['cosmic-web',27,'Observable universe','Model-dependent horizon','≈ 9 × 10²⁶ m · observable diameter','This is a rounded cosmological-model estimate, not the size of the entire universe.','web',NASA+'universe/',U+'cosmology-simulations/','Open cosmology simulations']
+].map(a=>Object.freeze(Object.fromEntries(['id','e','name','kind','sample','description','art','source','href','label'].map((k,i)=>[k,a[i]??null]))));
+Object.freeze(SCENES);
+const byScene=Object.freeze(Object.fromEntries(SCENES.map(r=>[r.id,r])));
+const integer=(x)=>Number.isFinite(x)&&x>=-35&&x<=27;
+const round=e=>Number(e.toFixed(2));
+function nearest(e){return SCENES.reduce((best,row)=>Math.abs(row.e-e)<Math.abs(best.e-e)?row:best)}
+function resolve(hash){if(typeof hash!=='string'||hash.length>160)return null;const query=new URLSearchParams(hash.replace(/^#/,'')), key=query.get('scene'), metre=query.get('e');
+ if(key && Object.hasOwn(byScene,key)){const scene=byScene[key], e=metre!==null&&/^-?\d{1,2}(?:\.\d{1,2})?$/.test(metre)&&integer(Number(metre))?Number(metre):scene.e;return {scene,e};}
+ return null;}
+const additions=Object.freeze({
+ nuclides:[['Strange Nuclear Landscape / Zeptoverse','https://mardukasoka.github.io/chess-atlas/reference/galaxy-of-nuclides/'],['Hydrogen and deuterium spectra (model)','https://mardukasoka.github.io/chess-atlas/experiments/nuclides/emission-spectra.html']],
+ 'solar-system':[['Explore exoplanets with NASA’s Eyes','https://science.nasa.gov/exoplanets/eyes-on-exoplanets-web/']],
+ stellar:[['Open Stellar Evolution Atlas','https://mardukasoka.github.io/uranometria/web/cosmic-web/diagrams/stellar-transitions.html']],
+ galaxy:[['Galactic Simulation Atlas',U+'galactic-simulations/'],['Cosmological Simulation Timeline',U+'cosmology-simulations/']],
+ 'cosmic-web':[['Open cosmic-web navigation','https://mardukasoka.github.io/uranometria/web/cosmic-web/']]
+});
+globalThis.IndigoScale=Object.freeze({version:'indigo.scene/v1',units:'m',bounds:Object.freeze([-35,27]),scenes:SCENES,resolve,nearest,metres(e){if(!integer(e))throw RangeError('Invalid decade');return 10**e}});
+if(typeof document!=='undefined'){
+const get=id=>document.getElementById(id), svg=get('illustration'), buttons=new Map();
+const tag=(name,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.appendChild(n);return n;};
+function illustration(style){svg.replaceChildren();
+ const circ=(cx,cy,r,k)=>tag('circle',{cx,cy,r,...(k?{class:k}:{})}), line=(d)=>tag('path',{d});
+ if(style==='point'){for(const t of [12,32,56])circ(240,100,t);line('M 130 100 h220 M240 22v156');}
+ if(style==='cluster'){for(const [x,y,r] of [[225,80,24],[260,86,22],[242,118,22],[209,112,20],[272,120,18]])circ(x,y,r);}
+ if(style==='orbits'){circ(240,100,8);for(const r of [38,61,85])tag('ellipse',{cx:240,cy:100,rx:r*1.9,ry:r/2,style:'fill:none;stroke:#78e7ce;stroke-width:2'});circ(353,111,6,'dots');}
+ if(style==='grid'){for(let x=144;x<353;x+=47)for(let y=50;y<160;y+=34)circ(x,y,6,'dots');line('M145 50h188 M145 84h188 M145 118h188 M145 152h188');}
+ if(style==='world'){circ(240,100,72);line('M168 100h144 M178 69h124 M178 131h124 M240 28v144 M240 28q-65 70 0 144q65 -70 0 -144');}
+ if(['stars','galaxy','web'].includes(style)){for(let i=0;i<34;i++){const f=i*2.4,r=6+i*2.2;const x=style==='galaxy'?240+r*2*Math.cos(f/6):65+(i*71)%355,y=style==='galaxy'?100+r*Math.sin(f/6):22+(i*43)%154;circ(x,y,2+(i%3),'dots');if(style==='web'&&i%2===0)line('M'+x+' '+y+'L'+(80+(i*47)%320)+' '+(55+(i*41)%91));}}
+}
+function link(label,href){const n=document.createElement('a');n.href=href;n.textContent=label;n.rel='noopener noreferrer';return n;}
+function show(e,row){get('scale').value=String(e);get('scale').setAttribute('aria-valuetext','10 to the power '+e+' metres');get('value').textContent='10^'+e+' m';get('kind').textContent=row.kind;get('name').textContent=row.name;get('description').textContent=row.description;get('sample').textContent=row.sample;
+ get('routing').textContent='Scene reference: 10^'+row.e+' m. Length scale and diagram are separate.';
+ get('prev').disabled=e<=-35;get('next').disabled=e>=27;illustration(row.art);
+ const nodes=[link('Source or reference',row.source)];if(row.href)nodes.unshift(link(row.label,row.href));for(const item of additions[row.id]||[])nodes.push(link(...item));get('links').replaceChildren(...nodes);
+ for(const [id,b] of buttons){if(id===row.id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');}
+}
+function set(e,row=nearest(e)){e=round(e);show(e,row);const path='#scene='+row.id+(e===row.e?'':'&e='+e);if(location.hash!==path)history.replaceState(null,'',path);}
+for(const row of SCENES){const b=document.createElement('button');b.textContent=row.name;b.addEventListener('click',()=>set(row.e,row));buttons.set(row.id,b);get('scenes').appendChild(b);}
+const drag=()=>set(Number(get('scale').value));get('scale').addEventListener('input',drag);
+get('prev').addEventListener('click',()=>set(Math.max(-35,Number(get('scale').value)-1)));
+get('next').addEventListener('click',()=>set(Math.min(27,Number(get('scale').value)+1)));
+const sync=()=>{const r=resolve(location.hash);if(r)show(r.e,r.scene);else show(7,byScene.earth);};addEventListener('hashchange',sync);sync();
+}
+</script></html>
