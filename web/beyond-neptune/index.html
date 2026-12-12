@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:auto;padding:22px 4%;max-width:1460px;background:radial-gradient(ellipse at top right,#142c40,transparent 56%),#060e19;color:#eef6ff;font:15px/1.55 system-ui;color-scheme:dark}header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #27394c;padding-bottom:15px}b,small{font:12px monospace;letter-spacing:1.6px;color:#75e4da}h1,h2{font-weight:500;letter-spacing:-.04em;margin:14px 0 2px}h1{font-size:clamp(32px,5vw,62px)}p,summary{color:#aec2d6;margin:4px 0 15px}button,select,input{padding:11px;border:1px solid #345067;border-radius:9px;background:#102034;font:inherit;max-width:100%;cursor:pointer}button:hover,.on{background:#87e8dc;color:#061824}main{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:14px;margin:16px 0}section,aside{min-width:0;border:1px solid #283c50;background:#091524;border-radius:17px;padding:16px}canvas{width:100%;height:clamp(330px,51vh,580px);display:block;cursor:crosshair}#orbit{touch-action:none;cursor:grab}a{color:#86dedf}#stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}span{display:block;color:#9cb2c8;font-size:13px}#legend{font-size:13px;justify-content:center}#legend span{display:inline}input[type=search],#pick{width:100%;margin-top:7px}summary{cursor:pointer}input[type=range]{flex:1;min-width:80px;accent-color:#78dacd}#name{overflow-wrap:anywhere}footer{font-size:13px;color:#9cb2c8}@media(max-width:850px){main{grid-template-columns:1fr}section,aside{padding:10px}body{padding:14px 3%}button,select{font-size:14px}header{font-size:12px}}
 </style>
 <header><b>◉　UNIVERSE ATLAS</b><small>ORBITAL EXPLORER</small></header>
-<nav id=tabs style="margin-top:16px"><button>Beyond Neptune</button><button>Asteroids</button><button>Comets</button><button>Exoplanets</button><button>Centaurs</button><button>Co-orbitals</button><button>Milky Way</button></nav><span id=statusline role=status></span><h1>Beyond Neptune</h1><p id=intro>Explore 8,480 trans-Neptunian orbits. Tap a point or choose a world.</p>
+<nav id=tabs style="margin-top:16px"><button data-mode="1">Asteroids</button><button data-mode="5">Co-orbitals</button><button data-mode="4">Centaurs</button><button data-mode="2">Comets</button><button data-mode="3">Exoplanets</button><button data-mode="0">Beyond Neptune</button><button data-mode="6">Milky Way</button></nav><span id=statusline role=status></span><h1>Beyond Neptune</h1><p id=intro>Explore 8,480 trans-Neptunian orbits. Tap a point or choose a world.</p>
 <style>
 .galactic>main,.galactic>section,.galactic>#quick,.galactic>footer{display:none}
 #skyPane main{grid-template-columns:minmax(0,1fr) 295px}
@@ -77,10 +77,10 @@ try{if(k===6){await galaxyLoad()}else if(k===5){sets[k]??=(await Promise.all(['c
 catch{if(ticket===request)$('statusline').textContent='Could not load catalogue. Tap the tab to retry.';return}
 if(ticket!==request)return
 stopPlay();document.body.classList.toggle('galactic',k===6);$('skyPane').hidden=k!==6
-if(k===6){$('statusline').textContent='';document.querySelector('h1').textContent='Milky Way';$('intro').textContent='Follow a system from the solar neighbourhood to the infrared sky.';Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',i===6));history.replaceState(null,'','#galaxy');renderSky();return}
+if(k===6){$('statusline').textContent='';document.querySelector('h1').textContent='Milky Way';$('intro').textContent='Follow a system from the solar neighbourhood to the infrared sky.';Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',b.dataset.mode==='6'));history.replaceState(null,'','#galaxy');renderSky();return}
 mode=k;D=sets[k];$('statusline').textContent=''
 document.querySelector('h1').textContent=titles[k]
-Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',k===i))
+Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',k===Number(b.dataset.mode)))
 $('intro').textContent=D.length.toLocaleString()+' '+['trans-Neptunian objects','numbered asteroids · 1–6,000','comets with elliptical orbits','planets · NASA Exoplanet Archive','Centaurs · JPL orbital class','objects · 16,815 JPL Jupiter Trojan-class entries and six selected co-orbitals'][k]+'. Tap a point or search below.'
 $('legend').innerHTML=legendHTML+(k===3?' · Grey = unknown':'')
 $('jpl').textContent=k===3?'NASA record ↗':'JPL record ↗'
@@ -95,7 +95,7 @@ $('hint').textContent=[hint,'Drag to rotate · Gold Sun · Dashed 1 au circle ·
 $('quick').firstChild.click()
 history.replaceState(null,'','#'+['tno','asteroids','comets','exoplanets','centaurs','coorbitals','galaxy'][k])
 }
-Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>switchTo(i))
+Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>switchTo(Number(b.dataset.mode)))
 function canvas(id){let c=$(id),w=c.clientWidth,h=c.clientHeight,g=c.getContext('2d');c.width=w*2;c.height=h*2;g.scale(2,2);g.font='12px system-ui';g.textAlign='center';return [g,w,h]}
 function dot(g,x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
 function alternate(){
