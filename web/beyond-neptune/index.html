@@ -15,7 +15,33 @@ nav,.row:has(button),#anchors,#layers{justify-content:center}#tabs button,#quick
 #layers input{accent-color:#66dfcc}
 @media(max-width:850px){#skyPane main{grid-template-columns:1fr}}
 </style>
-<div id=skyPane hidden>
+<div id=skyPane hidden><style>
+#gcNav,#gcTools,#gcList{justify-content:center;margin:10px 0}
+#gcNav button,#gcList button{min-width:min(135px,calc(50% - 5px))}
+#gcMap{height:clamp(360px,62vh,760px);touch-action:none;cursor:grab;background:#02060c;border-radius:10px}
+#gcPanel main{margin:10px 0}
+#gcPanel h2{font-size:1.45em}
+#gcPanel aside{overflow-wrap:anywhere}
+#gcPanel a{display:inline-block;margin:6px}
+#gcCaption{margin:6px 0}
+#skyPane.inCore>#skyBrowser{display:none}
+</style>
+<nav id=gcNav aria-label="Milky Way views"><button id=backSky class=on>Milky Way map</button><button id=toCore>Galactic Centre</button></nav>
+<div id=gcPanel hidden>
+<nav id=gcTools><select id=gcView aria-label="Galactic Centre figure"><option>Sky · Molecular zone</option><option>Model · Gas orbits</option><option>Galaxy · Bar and bulge</option></select>
+<button id=gcLess aria-label="Zoom out of centre">−</button><button id=gcMore aria-label="Zoom into centre">+</button><button id=gcFit>Fit figure</button><button id=gcFocus>Focus</button></nav>
+<main><section><small id=gcMode></small><h2 id=gcTitle></h2><p id=gcCaption></p>
+<canvas id=gcMap aria-label="Galactic Centre figure with selectable landmarks"></canvas>
+<span id=gcHelp></span><nav id=gcList aria-label="Landmarks"></nav></section>
+<aside><small>LANDMARK GUIDE</small><div aria-live=polite><h2 id=gcName></h2><p id=gcInfo></p></div>
+<nav id=gcCross style="justify-content:center"></nav><a target=_blank id=gcADS>NASA ADS papers ↗</a><hr>
+<span>Markers refer to locations on the figures. The views have different scales and orientations. The gas paths are proposed trajectories. The sky view shows projected emission.</span>
+<a href="https://arxiv.org/abs/2203.11223" target=_blank>CMZ review ↗</a>
+<a href="https://doi.org/10.1017/S174392131400009X" target=_blank>Herschel view ↗</a></aside></main>
+<footer>Reference figures supplied for this atlas · Gaia and beyond by Galaxy Map (@galaxy_map). Original labels retained. <a id=gcSource target=_blank>Open full figure ↗</a></footer>
+</div>
+<div id=skyBrowser>
+
 <div class=row><select id=projection aria-label="View">
 <option>Galaxy Map · 12 kpc</option><option>Galaxy Map · 5 kpc</option><option>Galaxy Map · 1 kpc</option><option>SPHEREx · Dust and gas</option><option>SPHEREx · Stars and galaxies</option><option>Sky coordinates · ℓ, b</option></select>
 <button id=minus aria-label="Zoom out">−</button><button id=plus aria-label="Zoom in">+</button><button id=fit>Fit</button><button id=centre>Centre selection</button></div>
@@ -25,7 +51,7 @@ nav,.row:has(button),#anchors,#layers{justify-content:center}#tabs button,#quick
 Overhead views use Kevin Jardine’s 2022 Galaxy Map Gaia DR3 posters at <a href="https://zenodo.org/records/6651721">12 kpc</a> (Milky Way model by Stefan Payne-Wardenaar), <a href="https://zenodo.org/records/6651653">5 kpc</a> and <a href="https://zenodo.org/records/6651548">1 kpc</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Converted to WebP with approximate registration to the printed grid. The Sun is at the centre. Longitude 0° is right, 90° up. Poster symbols remain when overlays are hidden.
 <p><a href="https://science.nasa.gov/svs/spherex-all-sky-map-2025/">NASA/JPL-Caltech SPHEREx 2025</a> supplied the two 4K video frames. Positions on the ellipse use an approximate Mollweide projection. Use sky coordinates for a numerical plot. Zoom magnifies the source pixels.</p>
 <p>Planet positions use the NASA Exoplanet Archive host coordinates. Planets around one star can overlap. Pulsars use <a href="https://www.atnf.csiro.au/research/pulsar/psrcat/">ATNF v2.9.0</a> (Manchester et al. 2005), excluding EXGAL associations. Independent distances take precedence over YMW16 dispersion estimates. Missing distances and estimates ≥25 kpc are sky only. Compact binaries are selected examples with rounded literature values. Jet sources overlap the black hole and neutron star layers. See <a href="https://doi.org/10.1088/1009-9271/5/S1/121">Paredes</a> and <a href="https://www.astro.puc.cl/BlackCAT/">BlackCAT</a>. Distances are uncertain and selection effects are substantial.</p></details></footer>
-</div>
+</div></div>
 <nav id=quick></nav>
 <main><section><div class=row><small>01　ORBITAL MAP</small><select id=scale aria-label="Map range"><option>Kuiper belt</option><option>All · log scale</option><option>Selected region</option></select></div>
 <canvas id=map aria-label="Inclination versus semimajor axis"></canvas><div id=legend class=row></div><span id=count></span></section>
@@ -77,7 +103,7 @@ try{if(k===6){await galaxyLoad()}else if(k===5){sets[k]??=(await Promise.all(['c
 catch{if(ticket===request)$('statusline').textContent='Could not load catalogue. Tap the tab to retry.';return}
 if(ticket!==request)return
 stopPlay();document.body.classList.toggle('galactic',k===6);$('skyPane').hidden=k!==6
-if(k===6){$('statusline').textContent='';document.querySelector('h1').textContent='Milky Way';$('intro').textContent='Follow a system from the solar neighbourhood to the infrared sky.';Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',b.dataset.mode==='6'));history.replaceState(null,'','#galaxy');renderSky();return}
+if(k===6){$('statusline').textContent='';document.querySelector('h1').textContent='Milky Way';$('intro').textContent='Follow a system from the solar neighbourhood to the infrared sky.';Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',b.dataset.mode==='6'));coreToggle(false);return}
 mode=k;D=sets[k];$('statusline').textContent=''
 document.querySelector('h1').textContent=titles[k]
 Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',k===Number(b.dataset.mode)))
@@ -214,7 +240,7 @@ else renderSky()}
 function centreSky(){let pos=locationXY(selected);if(!pos){$('projection').selectedIndex=5;pos=locationXY(selected)}
 dx=-pos[0];dy=-pos[1];renderSky()}
 function renderSky(){
-if($('skyPane').hidden)return
+if($('skyPane').hidden||!$('gcPanel').hidden)return
 let j=view(),[g,w,h]=canvas('field'),size=Math.min(w,h*(j<3?1:j===5?2:16/9))*zoom,x=w/2+dx*size,y=h/2+dy*size
 let status=''
 g.fillStyle='#030812';g.fillRect(0,0,w,h)
@@ -276,5 +302,83 @@ $('hits').onchange=()=>{if($('hits').value)selectSky(objects[$('hits').value],tr
 $('orbitLink').onclick=async()=>{let n=selected[0];await switchTo(3);choose(D.find(r=>r[0]===n))}
 $('locate').onclick=async()=>{let n=R[0];await switchTo(6);let r=objects.find(r=>r[0]===n);if(r)selectSky(r,true);$('projection').scrollIntoView()}
 
-window.onresize=()=>{if(!$('skyPane').hidden)renderSky();else if(R){plot();draw()}};switchTo(Math.max(0,['tno','asteroids','comets','exoplanets','centaurs','coorbitals','galaxy'].indexOf(location.hash.slice(1))))
+const coreViews=[
+ ['SKY PROJECTION','Central Molecular Zone','Longitude increases to the left across 0°. The 100 pc scale bar represents about 326 light-years.','cmz.webp',1536,641],
+ ['GAS FLOW MODEL','Orbits inside the bar','The Sun lies below the diagram. Arrows indicate a proposed flow direction.','flow.webp',1135,1536],
+ ['FACE-ON RECONSTRUCTION','The Galactic bar and bulge','The Sun is left of centre. The stellar density tracers and the proposed spiral structure have different uncertainties.','bar.webp',1536,1530]]
+const places=[
+ ['Sgr A*','Sagittarius A* is the supermassive black hole at the Galactic Centre. The bright region on this large-scale image includes surrounding gas and stars. The black hole itself is unresolved.',[792,274],null,[927,741]],
+ ['Sgr B2','Sagittarius B2 is a massive molecular cloud complex with embedded sites of star formation. Compare its projected position with its proposed location in the gas flow.',[662,271],[506,726]],
+ ['The Brick','G0.253+0.016 is a dense cloud with relatively little star formation for its mass. Look between Sgr B2 and Sgr A*.',[730,254]],
+ ['Sgr C','Sagittarius C is a star-forming complex on the negative-longitude side of the centre, near the 360° wrap.',[883,279],[718,758]],
+ ['1.6° complex','A molecular gas complex named for its approximate Galactic longitude. Its separation on the sky does not establish its depth.',[483,243]],
+ ["Bania’s Clump 2","This cloud complex near longitude 3° has a broad range of line-of-sight velocities. The model places it along a bar-related gas lane.",[221,269],[261,1316]],
+ ['Twisted ring','The projected gas and dust resemble a twisted loop. Ring and open-stream models offer different interpretations of its three-dimensional structure.',[773,339]],
+ ['Molecular zone','The Central Molecular Zone (CMZ) spans the inner few hundred parsecs. It contains dense gas, dust and sites of massive star formation.',[773,438],[596,738]],
+ ['50 km/s cloud','The name describes a characteristic line-of-sight velocity relative to the local standard of rest. It is not a full orbital speed.',null,[582,742]],
+ ['20 km/s cloud','A molecular cloud near the nucleus in projection. Its velocity label describes motion along our line of sight.',null,[619,784]],
+ ['x1 orbits','In a rotating barred potential, the elongated x1 family runs roughly parallel to the bar. Gas can shock and lose angular momentum.',null,[422,404]],
+ ['x2 orbits','These inner model orbits run roughly perpendicular to the bar. The nested curves illustrate a possible family of paths.',null,[623,685]],
+ ['Bulge','The dense central concentration of stars includes the thick inner part of the bar. The smaller molecular zone lies deep inside it.',null,null,[852,719]],
+ ['Stellar bar','An elongated distribution of stars crosses the centre. Its gravity can redirect gas towards smaller orbits.',null,null,[1030,789]],
+ ['Sun','The local concentration of stellar tracers marks the neighbourhood of the Sun, about 8.2 kpc from Sgr A*.',null,null,[504,742]]]
+let ci=0,cp=0,cz=1,cx=0,cy=0,coreImage,marks=[]
+const cm=$('gcMap'),finger=new Map()
+function coreToggle(open){
+ $('skyPane').classList.toggle('inCore',open);$('gcPanel').hidden=!open
+ $('toCore').classList.toggle('on',open);$('backSky').classList.toggle('on',!open)
+ $('intro').textContent=open?'Explore the central clouds, gas flow and stellar bar.':'Follow a system from the solar neighbourhood to the infrared sky.'
+ history.replaceState(null,'',open?'#galactic-centre':'#galaxy')
+ if(open)coreView(ci);else renderSky()
+}
+function coreView(i){
+ ci=i;$('gcView').selectedIndex=i
+ let [mode,title,caption,file]=coreViews[i]
+ $('gcMode').textContent=mode;$('gcTitle').textContent=title;$('gcCaption').textContent=caption
+ $('gcSource').href=file;coreImage=new Image();coreImage.onload=coreImage.onerror=paintCore;coreImage.src=file
+ choosePlace(places[cp][ci+2]?cp:[0,7,12][ci],true)
+}
+function choosePlace(n,reset=false){
+ cp=n;let [name,desc]=places[n];$('gcName').textContent=name;$('gcInfo').textContent=desc
+ $('gcADS').href='https://ui.adsabs.harvard.edu/search/q='+encodeURIComponent('abs:"Galactic Center" AND abs:"'+(n===0?'Sagittarius A*':n===6?'molecular ring':name)+'"')
+ let list=$('gcList'),cross=$('gcCross');list.replaceChildren();cross.replaceChildren()
+ function add(el,label,fn,on=false){let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('on',on);el.append(b)}
+ places.forEach((r,i)=>{if(r[ci+2])add(list,r[0],()=>choosePlace(i),n===i)})
+ coreViews.forEach((v,i)=>{if(i!==ci&&places[n][i+2])add(cross,['Show on sky','Show in model','Show in Galaxy'][i],()=>coreView(i))})
+ if(n===0)add(cross,'Locate on map',()=>{coreToggle(false);$('projection').selectedIndex=0;zoom=4;selectSky(compact[7],true)})
+ if(reset){cz=1;cx=cy=0;if(ci===0&&cm.clientWidth<600)cz=1.8}
+ if(cz>1)focusPlace();else paintCore()
+}
+function focusPlace(){let [x,y]=places[cp][ci+2];cx=coreViews[ci][4]/2-x;cy=coreViews[ci][5]/2-y;paintCore()}
+function unit(){return Math.min(cm.clientWidth/coreViews[ci][4],cm.clientHeight/coreViews[ci][5])}
+function paintCore(){
+ if($('gcPanel').hidden||$('skyPane').hidden)return
+ let [g,w,h]=canvas('gcMap'),s=unit()*cz,[,,,file,W,H]=coreViews[ci],x=w/2+(cx-W/2)*s,y=h/2+(cy-H/2)*s
+ marks=[]
+ if(!coreImage.naturalWidth){$('gcHelp').textContent=coreImage.complete?'Image unavailable. Try the full figure link.':'Loading figure…';return}
+ g.drawImage(coreImage,x,y,W*s,H*s)
+ for(let [i,r] of places.entries()){
+ let p=r[ci+2];if(!p)continue
+ let a=x+p[0]*s,b=y+p[1]*s;marks.push([a,b,i])
+ g.beginPath();g.arc(a,b,i===cp?10:5,0,2*PI);g.strokeStyle='#061321';g.lineWidth=4;g.stroke();g.strokeStyle=i===cp?'#ffdb75':'#6ffff1';g.lineWidth=2;g.stroke()}
+ $('gcHelp').textContent=places[cp][0]+' · '+cz.toFixed(1)+'× · Tap a ring, drag or pinch to zoom'
+}
+function scaleCore(f,x=cm.clientWidth/2,y=cm.clientHeight/2){let old=cz;cz=Math.max(1,Math.min(18,cz*f));let d=(1/cz-1/old)/unit();cx+=(x-cm.clientWidth/2)*d;cy+=(y-cm.clientHeight/2)*d;if(cz===1)cx=cy=0;paintCore()}
+$('gcLess').onclick=()=>scaleCore(.65);$('gcMore').onclick=()=>scaleCore(1.55)
+$('gcFit').onclick=()=>scaleCore(.01);$('gcFocus').onclick=()=>{cz=Math.max(3,cz);focusPlace()}
+$('toCore').onclick=()=>coreToggle(true);$('backSky').onclick=()=>coreToggle(false)
+$('gcView').onchange=e=>coreView(e.target.selectedIndex)
+cm.onwheel=e=>{e.preventDefault();scaleCore(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)}
+let dragged=false,origin
+cm.onpointerdown=e=>{cm.setPointerCapture(e.pointerId);origin=[e.offsetX,e.offsetY];finger.set(e.pointerId,origin);dragged=finger.size>1}
+cm.onpointermove=e=>{
+ let a=finger.get(e.pointerId);if(!a)return
+ let x=e.offsetX,y=e.offsetY;finger.set(e.pointerId,[x,y])
+ if(Math.hypot(x-origin[0],y-origin[1])>4)dragged=true
+ if(finger.size>1){let [u,v]=[...finger].find(([id])=>id!==e.pointerId)[1];scaleCore(Math.max(1,Math.hypot(x-u,y-v))/Math.max(1,Math.hypot(a[0]-u,a[1]-v)),(x+u)/2,(y+v)/2)}
+ else if(dragged){cx+=(x-a[0])/unit()/cz;cy+=(y-a[1])/unit()/cz;paintCore()}}
+cm.onpointercancel=e=>finger.delete(e.pointerId)
+cm.onpointerup=e=>{finger.delete(e.pointerId);if(dragged)return;let best=18,id;for(let [x,y,i] of marks){let d=Math.hypot(e.offsetX-x,e.offsetY-y);if(d<best){best=d;id=i}}if(id!=null)choosePlace(id)}
+
+window.onresize=()=>{if(!$('gcPanel').hidden&&!$('skyPane').hidden)return paintCore();if(!$('skyPane').hidden)renderSky();else if(R){plot();draw()}};if(location.hash==="#galactic-centre")switchTo(6).then(()=>{if(!$("skyPane").hidden)coreToggle(true)});else switchTo(Math.max(0,['tno','asteroids','comets','exoplanets','centaurs','coorbitals','galaxy'].indexOf(location.hash.slice(1))))
 </script></html>
