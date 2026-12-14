@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Uranometria · Transient H–R</title>
+<style>
+body{background:#07121e;color:#e5f2fc;font:16px/1.45 system-ui;margin:20px auto;padding:0 12px;max-width:670px}small,a,b{color:#64e3cf}small{letter-spacing:2px}h1{font:normal clamp(27px,6vw,42px) Georgia;margin:9px 0}p,details{color:#acbfd1;font-size:14px}svg{width:100%;display:block;background:#0c1c2d;border-radius:15px}text{fill:#c0d4e8;font:12px system-ui}button{background:#17334a;color:white;border:1px solid #3e6076;border-radius:24px;padding:11px 15px;font-size:14px;min-width:0;flex:1;max-width:130px;padding:11px 5px}nav{display:flex;justify-content:center;gap:6px}input{width:100%;accent-color:#64e3cf;height:30px}section{padding:12px;text-align:center;border-bottom:1px solid #254156}summary{cursor:pointer;padding:12px 0}
+</style>
+<nav style="margin-bottom:18px"><a href="./index.html#hr" style="padding:10px">← H–R diagram</a><a href="./stellar-transitions.html" style="padding:10px">Stellar transitions</a></nav><small>URANOMETRIA　 /　 TIME DOMAIN</small>
+<h1>Five days of a kilonova</h1>
+<p><b>AT 2017gfo</b> · Optical counterpart of GW170817. Follow the expanding material as it cools and fades above the stars.</p>
+<svg id="chart" viewBox="0 0 380 365" role="img" aria-label="Thermal transient over a schematic Hertzsprung–Russell diagram"></svg>
+<section><b id="read"></b><div id="err"></div>
+<input type=range min=0 max=9 value=4 id="step" aria-label="Observation number">
+<nav><button id="prev">Previous</button><button id="play">Play</button><button id="next">Next</button></nav></section>
+<p>Bolometric light curve · days since merger</p>
+<svg id="lc" viewBox="0 0 380 108" aria-label="Fitted luminosity versus elapsed days"></svg>
+<details open><summary>How to read this overlay</summary>
+The mint line joins ten blackbody fits in time order. The ring marks the same epoch in both plots. Tap a point or step through observations. Playback advances one sample at a time, with unequal time gaps.
+<p>Stellar bands are schematic. The transient temperature describes emitting ejecta. Near day 1.2 the fit is close to the Sun’s temperature, yet the inferred luminosity exceeds 100 million Suns. The track does not describe a star moving along an evolutionary sequence.</p>
+<a href="https://academic.oup.com/view-large/121775535">AT 2017gfo · Table B2</a> · L<sub>bb</sub> divided by 3.828 × 10³³ erg/s. Quoted fit errors exclude modelling uncertainty. Large residuals at several epochs limit the single-temperature interpretation.
+<p>Radio brightness temperature, gamma-ray peak energy and X-ray band luminosity cannot supply these two coordinates. <a href="https://github.com/mardukasoka/LPT_Review_2026">Radio transient reference</a></p></details>
+<script>
+(()=>{
+const [step,chart,lc,prev,next,play,read,err]=['step','chart','lc','prev','next','play','read','err'].map(id=>document.getElementById(id))
+const D=[[0.5,7.82e+41,1.2e+42,9.6e+40,2.9e+40,10266,367,304],[0.6,8.45e+41,1.3e+42,1.4e+41,2e+41,10809,659,764],[0.8,7.31e+41,7e+41,3.4e+40,1.8e+40,7093,142,146],[1,6.15e+41,5.5e+41,6.8e+39,2.8e+40,6351,115,123],[1.2,4.97e+41,4.8e+41,2.3e+40,5.8e+37,5707,73,81],[1.5,3.69e+41,3.6e+41,2.6e+37,1.8e+40,4967,39,39],[2.5,2.44e+41,2.3e+41,5.5e+39,8.5e+39,3751,86,92],[3.5,1.87e+41,1.7e+41,8.3e+39,6.5e+39,3160,86,90],[4.5,1.46e+41,1.4e+41,8.1e+39,8.6e+39,2836,84,86],[5.5,1.16e+41,1e+41,8.6e+39,9.4e+39,2951,101,107]],X=t=>46+310*Math.log10(50000/t)/Math.log10(25),Y=l=>25+(10-Math.log10(l))*19.5,
+txt=(x,y,v,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+v+'</text>',
+line=(x,y,u,v,c='#254054')=>'<path stroke="'+c+'" d="M'+x+' '+y+'L'+u+' '+v+'"/>',
+path=(p,c,w)=>'<polyline points="'+p.join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+let base=txt(46,16,'Bolometric luminosity · solar units','start')+txt(200,354,'Hotter   ←   Temperature (K)   →   Cooler')
+for(let t of [40000,20000,10000,5000,2500])base+=line(X(t),25,X(t),318)+txt(X(t),335,t)
+for(let [i,v] of ['10¹⁰','10⁸','10⁶','10⁴','10²','1','10⁻²','10⁻⁴'].entries())base+=line(46,25+i*39,356,25+i*39)+txt(40,29+i*39,v,'end')
+for(let [c,p] of [['#719bd3',[[42000,5e5],[20000,4000],[10000,40],[5772,1],[3800,.04],[2400,.0003]]],['#ef925d',[[5600,8],[4700,70],[3700,1800],[3100,4500]]],['#9ed2eb',[[36000,.2],[14000,.005],[6200,.00015]]]])base+='<g opacity=".46">'+path(p.map(([t,l])=>[X(t),Y(l)]),c,11)+'</g>'
+base+=txt(131,151,'Main sequence')+txt(276,139,'Red giants')+txt(100,289,'White dwarfs')+'<circle cx="'+X(5772)+'" cy="'+Y(1)+'" r="4" fill="#ffcf65"/>'+txt(284,216,'Sun')+txt(111,61,'AT 2017gfo')
+function draw(){
+let i=+step.value,[d,_,l,m,n,t,r,s]=D[i]
+read.textContent='Day '+d+'  ·  '+t.toLocaleString('en-US')+' K  ·  '+(l/3.828e39).toFixed(1)+' million L☉'
+err.textContent='T −'+r+' / +'+s+' K   ·   L −'+(100*m/l).toFixed(1)+' / +'+(100*n/l).toFixed(1)+'%'
+for(let el of [chart,lc]){
+let p=D.map(a=>el===chart?[X(a[5]),Y(a[2]/3.828e33)]:[32+58*a[0],82-48*a[2]/1e42])
+el.innerHTML=(el===chart?base:line(32,10,32,82)+line(32,82,358,82)+txt(26,38,'1','end')+txt(26,85,'0','end')+txt(355,17,'10⁴² erg/s','end')+[0,1,2,3,4,5].map(j=>txt(32+j*58,99,j)).join(''))+path(p,'#5adeca',2)+p.map(([x,y],j)=>'<circle onclick="go('+j+')" style="cursor:pointer" cx="'+x+'" cy="'+y+'" r="'+(i===j?6:3)+'" fill="'+(i===j?'#ffcc75':'#64e3cf')+'" stroke="#07121e"/>').join('')+'<circle pointer-events="none" cx="'+p[i][0]+'" cy="'+p[i][1]+'" r="10" fill="none" stroke="#ffcc75"/>'
+}}
+let timer
+function stop(){clearInterval(timer);timer=null;play.textContent='Play'}
+function go(j){stop();step.value=j;draw()}
+prev.onclick=()=>go(+step.value-1);next.onclick=()=>go(+step.value+1);step.oninput=()=>go(step.value)
+play.onclick=()=>{if(timer)return stop();go(0);play.textContent='Pause';timer=setInterval(()=>{step.stepUp();draw();if(step.value==9)stop()},850)}
+draw()
+})();</script>
